@@ -9,7 +9,7 @@ import AddtoCartButton from "../buttons/AddtoCartButton";
 export function ProductCard({ product }: { product: ProductType }) {
   const save = product.price - product.discountPrice;
   return (
-    <Card className="mx-auto w-full max-w-sm pt-0 rounded-none shadow-none  hover:shadow-2xl relative">
+    <Card className="mx-auto w-full max-w-sm pt-0 rounded-none shadow-none  hover:shadow-2xl relative ring-0">
       <Badge className="absolute top-6 left-6 z-10">
         {" "}
         ৳ {Math.round(save)}

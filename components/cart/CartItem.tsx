@@ -15,8 +15,14 @@ export default function CartItem({ item }: { item: CartItemType }) {
   };
 
   return (
-    <li className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center justify-between">
-      <div className="flex flex-row gap-4">
+    <li className="flex flex-col gap-4 py-4 pl-3 sm:flex-row sm:items-center justify-between">
+      <div className="flex flex-row items-center gap-4">
+        <input
+          type="checkbox"
+          defaultChecked
+          aria-label={`Select ${item.title}`}
+          className="size-4 shrink-0 accent-primary"
+        />
         <img
           src={item.image}
           alt={item.title}

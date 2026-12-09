@@ -3,6 +3,8 @@ import { Button } from "../ui/button";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { useCartStore } from "@/store/useCartStore";
 import { CartItemKey, CartItemType } from "@/lib/types/cartType";
+import { Checkbox } from "../ui/checkbox";
+
 
 export default function CartItem({ item }: { item: CartItemType }) {
   const removeItemFromCart = useCartStore((state) => state.removeItemFromCart);
@@ -14,15 +16,14 @@ export default function CartItem({ item }: { item: CartItemType }) {
     size: item.size,
   };
 
+  const toggleItemSelection = useCartStore(state => state.toggleItemSelection)
+
   return (
     <li className="flex flex-col gap-4 py-4 pl-3 sm:flex-row sm:items-center justify-between">
       <div className="flex flex-row items-center gap-4">
-        <input
-          type="checkbox"
-          defaultChecked
-          aria-label={`Select ${item.title}`}
-          className="size-4 shrink-0 accent-primary"
-        />
+        <Checkbox checked={item.isSelected} onCheckedChange={() => {
+          toggleItemSelection(key)
+        }} />
         <img
           src={item.image}
           alt={item.title}
@@ -43,46 +44,46 @@ export default function CartItem({ item }: { item: CartItemType }) {
       </div>
 
       <div className="flex justify-between">
-      <div className="flex items-center gap-2">
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={() =>
-            item.quantity <= 1 ? removeItemFromCart(key) : quantityDec(key)
-          }
-          aria-label={`Decrease quantity of ${item.title}`}
-        >
-          <Minus />
-        </Button>
-        <span
-          aria-live="polite"
-          className="min-w-6 text-center text-sm font-semibold tabular-nums"
-        >
-          {item.quantity}
-        </span>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={() => quantityInc(key)}
-          disabled={item.quantity >= 99}
-          aria-label={`Increase quantity of ${item.title}`}
-        >
-          <Plus />
-        </Button>
-      </div>
-      <div className="flex items-center justify-between gap-4 sm:justify-end">
-        <p className="text-sm font-semibold tabular-nums">
-          ৳{(item.price * item.quantity).toFixed(2)}
-        </p>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={() => removeItemFromCart(key)}
-          aria-label={`Remove ${item.title} from cart`}
-        >
-          <Trash2 />
-        </Button>
-      </div>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={() =>
+              item.quantity <= 1 ? removeItemFromCart(key) : quantityDec(key)
+            }
+            aria-label={`Decrease quantity of ${item.title}`}
+          >
+            <Minus />
+          </Button>
+          <span
+            aria-live="polite"
+            className="min-w-6 text-center text-sm font-semibold tabular-nums"
+          >
+            {item.quantity}
+          </span>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={() => quantityInc(key)}
+            disabled={item.quantity >= 99}
+            aria-label={`Increase quantity of ${item.title}`}
+          >
+            <Plus />
+          </Button>
+        </div>
+        <div className="flex items-center justify-between gap-4 sm:justify-end">
+          <p className="text-sm font-semibold tabular-nums">
+            ৳{(item.price * item.quantity).toFixed(2)}
+          </p>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={() => removeItemFromCart(key)}
+            aria-label={`Remove ${item.title} from cart`}
+          >
+            <Trash2 />
+          </Button>
+        </div>
       </div>
     </li>
   );

@@ -10,12 +10,14 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "../ui/card
 import { Separator } from "../ui/separator";
 import { Input } from "../ui/input";
 import ShippingAddress from "./ShippingAddress";
+import { Checkbox } from "../ui/checkbox";
+import { useState } from "react";
 
 function rowKey(item: CartItemType) {
   return `${item.product}-${item.size ?? ""}-${item.color ?? ""}`;
 }
 
-function OrderSummary({ total }: { total: string }) {
+function OrderSummary({ total }: { total: number }) {
   return (
     <Card>
       <CardHeader>
@@ -58,9 +60,10 @@ function OrderSummary({ total }: { total: string }) {
 
 export default function Cart() {
   const cart = useCartStore((state) => state.cart);
-  const total = cart
-    .reduce((sum, item) => sum + item.price * item.quantity, 0)
-    .toFixed(2);
+  const getTotalPrice = useCartStore((state) => state.getTotalPrice);
+  const totalPrice = Number(getTotalPrice().toFixed(2));
+  const toggleSelectAllItems = useCartStore((state) => state.toggleSelectAllItems);
+  const allSelected = cart.length > 0 && cart.every(item => item.isSelected);
 
   return (
     <>
@@ -78,12 +81,7 @@ export default function Cart() {
         <div className="py-8">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                defaultChecked
-                aria-label="Select all items"
-                className="size-4 accent-primary"
-              />
+              <Checkbox checked={allSelected} onCheckedChange={toggleSelectAllItems} />
               <h1 className="text-2xl font-semibold">
                 Cart ({cart.length} {cart.length === 1 ? "item" : "items"})
               </h1>
@@ -98,7 +96,7 @@ export default function Cart() {
             </ul>
             <div className="space-y-6 lg:sticky lg:top-6">
               <ShippingAddress />
-              <OrderSummary total={total} />
+              <OrderSummary total={totalPrice} />
             </div>
           </div>
         </div>

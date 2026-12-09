@@ -16,7 +16,9 @@ interface CartState {
   removeItemFromCart: (cartItemKey: CartItemKey) => Promise<void>;
   clearCart: () => Promise<void>;
   getItemQuantity: (cartItemKey: CartItemKey) => number;
-
+  toggleItemSelection: (cartItemKey: CartItemKey) => Promise<void>;
+  toggleSelectAllItems: () => void;
+  getTotalPrice: () => number;
   mergeGuestCartWithDB: () => Promise<void>
 }
 
@@ -138,6 +140,38 @@ export const useCartStore = create<CartState>()(
             isSameCartItem(item, cartItemKey),
           );
           return item?.quantity ?? 0;
+        },
+        // toggle selection of a item from cart
+        toggleItemSelection: async (cartItemKey) => {
+          set((state) => ({
+            cart: state.cart.map((item) =>
+              isSameCartItem(item, cartItemKey)
+                ? { ...item, isSelected: !item.isSelected }
+                : item
+            )
+          }));
+        },
+        // toggle selection of all items in cart
+        toggleSelectAllItems: () => {
+          set((state) => {
+            const allSelected = state.cart.every(item => item.isSelected);
+            return {
+              cart: state.cart.map(item => ({
+                ...item,
+                isSelected: !allSelected
+              }))
+            };
+          });
+        },
+        // get total price of selected items in cart
+        getTotalPrice: () => {
+          const total = get().cart.reduce((sum, item) => {
+            if (item.isSelected) {
+              return sum + item.price * item.quantity;
+            }
+            return sum;
+          }, 0);
+          return total;
         },
         // merge guest cart with db 
         mergeGuestCartWithDB: async () => {

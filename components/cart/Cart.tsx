@@ -9,6 +9,7 @@ import ClearCart from "./ClearCart";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "../ui/card";
 import { Separator } from "../ui/separator";
 import { Input } from "../ui/input";
+import ShippingAddress from "./ShippingAddress";
 
 function rowKey(item: CartItemType) {
   return `${item.product}-${item.size ?? ""}-${item.color ?? ""}`;
@@ -16,7 +17,7 @@ function rowKey(item: CartItemType) {
 
 function OrderSummary({ total }: { total: string }) {
   return (
-    <Card className="lg:sticky lg:top-6">
+    <Card>
       <CardHeader>
         <CardTitle>Order Summary</CardTitle>
       </CardHeader>
@@ -95,7 +96,10 @@ export default function Cart() {
                 <CartItem item={item} key={rowKey(item)} />
               ))}
             </ul>
-            <OrderSummary total={total} />
+            <div className="space-y-6 lg:sticky lg:top-6">
+              <ShippingAddress />
+              <OrderSummary total={total} />
+            </div>
           </div>
         </div>
       )}

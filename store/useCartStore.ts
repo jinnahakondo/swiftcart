@@ -171,7 +171,7 @@ export const useCartStore = create<CartState>()(
             }
             return sum;
           }, 0);
-          return total;
+          return total; 
         },
         // merge guest cart with db 
         mergeGuestCartWithDB: async () => {

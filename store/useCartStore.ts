@@ -17,7 +17,7 @@ interface CartState {
   clearCart: () => Promise<void>;
   getItemQuantity: (cartItemKey: CartItemKey) => number;
   toggleItemSelection: (cartItemKey: CartItemKey) => Promise<void>;
-  toggleSelectAllItems: () => void;
+  toggleSelectAllItems: () => Promise<void>;
   getTotalPrice: () => number;
   mergeGuestCartWithDB: () => Promise<void>
 }
@@ -143,25 +143,73 @@ export const useCartStore = create<CartState>()(
         },
         // toggle selection of a item from cart
         toggleItemSelection: async (cartItemKey) => {
+          const item = get().cart.find((cartItem) =>
+            isSameCartItem(cartItem, cartItemKey),
+          );
+          if (!item) return;
+
+          const isSelected = !item.isSelected;
+
           set((state) => ({
-            cart: state.cart.map((item) =>
-              isSameCartItem(item, cartItemKey)
-                ? { ...item, isSelected: !item.isSelected }
-                : item
+            cart: state.cart.map((cartItem) =>
+              isSameCartItem(cartItem, cartItemKey)
+                ? { ...cartItem, isSelected }
+                : cartItem
             )
           }));
+
+          if (get().isAuthenticated) {
+            try {
+              await axios.patch("/api/cart/toggle-selection/item", {
+                ...cartItemKey,
+                isSelected,
+              });
+            } catch (error) {
+              // Only revert if the row still holds this optimistic value.
+              set((state) => ({
+                cart: state.cart.map((cartItem) =>
+                  isSameCartItem(cartItem, cartItemKey) &&
+                  cartItem.isSelected === isSelected
+                    ? { ...cartItem, isSelected: item.isSelected }
+                    : cartItem
+                )
+              }));
+              console.error("Failed to sync cart with server:", error);
+            }
+          }
         },
         // toggle selection of all items in cart
-        toggleSelectAllItems: () => {
-          set((state) => {
-            const allSelected = state.cart.every(item => item.isSelected);
-            return {
-              cart: state.cart.map(item => ({
-                ...item,
-                isSelected: !allSelected
-              }))
-            };
-          });
+        toggleSelectAllItems: async () => {
+          const previousCart = get().cart;
+          if (previousCart.length === 0) return;
+
+          const isSelected = !previousCart.every((item) => item.isSelected);
+
+          set((state) => ({
+            cart: state.cart.map((item) => ({
+              ...item,
+              isSelected
+            }))
+          }));
+
+          if (get().isAuthenticated) {
+            try {
+              await axios.patch("/api/cart/toggle-selection", { isSelected });
+            } catch (error) {
+              // Restore selection flags without touching other cart changes.
+              set((state) => ({
+                cart: state.cart.map((item) => {
+                  const previousItem = previousCart.find((cartItem) =>
+                    isSameCartItem(cartItem, item),
+                  );
+                  return previousItem && item.isSelected === isSelected
+                    ? { ...item, isSelected: previousItem.isSelected }
+                    : item;
+                })
+              }));
+              console.error("Failed to sync cart with server:", error);
+            }
+          }
         },
         // get total price of selected items in cart
         getTotalPrice: () => {

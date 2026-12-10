@@ -5,35 +5,41 @@ import { NextRequest } from "next/server";
 
 export async function PATCH(req: NextRequest) {
     try {
+        const { isSelected } = await req.json();
+
+        if (typeof isSelected !== "boolean") {
+            return sendErrorRes({
+                status: 400,
+                message: "Invalid selection value"
+            });
+        }
+
         await connectDB();
-
         const user = await auth();
-        const { product, color, size } = await req.json();
 
-        const updatedItem = await CartItem.findOneAndUpdate(
-            { user: user.id, product, color, size },
-            [{ $set: { isSelected: { $not: "$isSelected" } } }],
-            { new: true }
+        const result = await CartItem.updateMany(
+            { user: user.id },
+            { $set: { isSelected } }
         );
 
-        if (!updatedItem) {
+        if (result.matchedCount === 0) {
             return sendErrorRes({
                 status: 404,
-                message: "Cart item not found"
+                message: "Cart is empty"
             });
         }
 
         return sendSuccessRes({
             status: 200,
-            message: "Item selection toggled successfully",
-            data: updatedItem
+            message: "Cart selection updated successfully",
+            data: result
         });
 
     } catch (error) {
-        console.error("Error updating cart item:", error);
+        console.error("Error updating cart selection:", error);
 
         return sendErrorRes({
-            message: "Failed to update cart item",
+            message: "Failed to update cart selection",
             error: error instanceof Error
                 ? error.message
                 : "Internal Server Error"

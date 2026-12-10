@@ -28,6 +28,7 @@ export default function AddtoCartButton({ product, size, color }: IProps) {
     size: size ?? product.sizes[0],
     color: color ?? product.colors[0],
     quantity: 1,
+    isSelected: false,
   };
 
   const cartItemKey: CartItemKey = {
